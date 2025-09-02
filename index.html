@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmos Today - Latest Astronomy News</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c1e 0%, #1a1a3e 50%, #2d1b69 100%);
+            color: #e8e8f0;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .header {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #64b5f6, #bb86fc, #ff7043);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .news-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .news-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #64b5f6, #bb86fc, #ff7043);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .news-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .news-category {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: rgba(100, 181, 246, 0.2);
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #64b5f6;
+        }
+
+        .news-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #ffffff;
+        }
+
+        .news-summary {
+            color: #b8b8c8;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #8a8a9a;
+            margin-top: 1rem;
+        }
+
+        .read-more {
+            background: linear-gradient(45deg, #64b5f6, #bb86fc);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .read-more:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(100, 181, 246, 0.4);
+        }
+
+        .featured-news {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(100, 181, 246, 0.1), rgba(187, 134, 252, 0.1));
+            border: 2px solid rgba(100, 181, 246, 0.3);
+        }
+
+        .featured-news .news-title {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #64b5f6, #bb86fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-indicator {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .loading-indicator button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e8e8f0;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .loading-indicator button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <header class="header">
+        <h1>🌌 Cosmos Today</h1>
+        <p>Exploring the universe, one discovery at a time. Stay updated with the latest breakthroughs in astronomy and space science.</p>
+    </header>
+
+    <div class="container">
+        <div class="news-grid" id="newsGrid">
+            <!-- Featured News -->
+            <article class="news-card featured-news">
+                <span class="news-category">🌟 Featured</span>
+                <h2 class="news-title">James Webb Space Telescope Discovers Ancient Galaxy Clusters</h2>
+                <p class="news-summary">The James Webb Space Telescope has identified some of the most distant and ancient galaxy clusters ever observed, providing unprecedented insights into the early universe's structure formation. These discoveries are reshaping our understanding of cosmic evolution and the role of dark matter in galaxy formation.</p>
+                <div class="news-meta">
+                    <span>📅 September 1, 2025</span>
+                    <button class="read-more">Read Full Article</button>
+                </div>
+            </article>
+
+            <!-- Regular News Cards -->
+            <article class="news-card">
+                <span class="news-category">🚀 Space Missions</span>
+                <h2 class="news-title">Artemis III Mission Timeline Updated</h2>
+                <p class="news-summary">NASA has announced revised timelines for the Artemis III lunar landing mission, with new technical milestones and crew training protocols. The mission aims to return humans to the Moon's surface for the first time since Apollo 17.</p>
+                <div class="news-meta">
+                    <span>📅 August 30, 2025</span>
+                    <button class="read-more">Read More</button>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <span class="news-category">🔭 Exoplanets</span>
+                <h2 class="news-title">Potentially Habitable Super-Earth Found</h2>
+                <p class="news-summary">Astronomers have discovered a super-Earth orbiting within the habitable zone of a nearby red dwarf star. The planet shows promising signs for atmospheric retention and possible liquid water on its surface.</p>
+                <div class="news-meta">
+                    <span>📅 August 28, 2025</span>
+                    <button class="read-more">Read More</button>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <span class="news-category">⭐ Stellar Physics</span>
+                <h2 class="news-title">Massive Star Explosion Observed in Real-Time</h2>
+                <p class="news-summary">For the first time, scientists have captured the complete lifecycle of a supernova explosion from its initial collapse to the formation of a neutron star, providing valuable data about stellar death processes.</p>
+                <div class="news-meta">
+                    <span>📅 August 26, 2025</span>
+                    <button class="read-more">Read More</button>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <span class="news-category">🌌 Cosmology</span>
+                <h2 class="news-title">New Insights into Dark Energy Expansion</h2>
+                <p class="news-summary">Recent observations from multiple space telescopes have provided new clues about the nature of dark energy and its role in the accelerating expansion of the universe, challenging existing theoretical models.</p>
+                <div class="news-meta">
+                    <span>📅 August 25, 2025</span>
+                    <button class="read-more">Read More</button>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <span class="news-category">🌍 Solar System</span>
+                <h2 class="news-title">Mars Rover Discovers Ancient Water Evidence</h2>
+                <p class="news-summary">The latest Mars rover mission has uncovered compelling geological evidence of ancient river systems and possible subsurface water reservoirs, bringing us closer to understanding Mars' watery past.</p>
+                <div class="news-meta">
+                    <span>📅 August 23, 2025</span>
+                    <button class="read-more">Read More</button>
+                </div>
+            </article>
+        </div>
+
+        <div class="loading-indicator">
+            <button onclick="loadMoreNews()">🌟 Load More Cosmic News</button>
+        </div>
+    </div>
+
+    <script>
+        // Create animated stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const numStars = 100;
+            
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Load more news functionality
+        function loadMoreNews() {
+            const newsGrid = document.getElementById('newsGrid');
+            const moreNews = [
+                {
+                    category: '🛰️ Technology',
+                    title: 'Revolutionary Space Telescope Technology Unveiled',
+                    summary: 'Scientists have developed next-generation adaptive optics that could revolutionize ground-based astronomy, rivaling space telescope capabilities.',
+                    date: 'August 20, 2025'
+                },
+                {
+                    category: '🌠 Meteors',
+                    title: 'Rare Meteorite Contains Pristine Organic Compounds',
+                    summary: 'Analysis of a recently recovered meteorite reveals organic molecules that predate our solar system, offering clues about the building blocks of life.',
+                    date: 'August 18, 2025'
+                },
+                {
+                    category: '🔬 Research',
+                    title: 'Breakthrough in Gravitational Wave Detection',
+                    summary: 'New techniques for detecting gravitational waves promise to open up entirely new windows into the universe, detecting previously impossible cosmic events.',
+                    date: 'August 15, 2025'
+                }
+            ];
+
+            moreNews.forEach(news => {
+                const newsCard = document.createElement('article');
+                newsCard.className = 'news-card';
+                newsCard.style.opacity = '0';
+                newsCard.style.transform = 'translateY(20px)';
+                
+                newsCard.innerHTML = `
+                    <span class="news-category">${news.category}</span>
+                    <h2 class="news-title">${news.title}</h2>
+                    <p class="news-summary">${news.summary}</p>
+                    <div class="news-meta">
+                        <span>📅 ${news.date}</span>
+                        <button class="read-more">Read More</button>
+                    </div>
+                `;
+                
+                newsGrid.appendChild(newsCard);
+                
+                // Animate in
+                setTimeout(() => {
+                    newsCard.style.transition = 'all 0.5s ease';
+                    newsCard.style.opacity = '1';
+                    newsCard.style.transform = 'translateY(0)';
+                }, 100);
+            });
+
+            // Hide load more button after use
+            document.querySelector('.loading-indicator button').textContent = '✨ All caught up with the cosmos!';
+            document.querySelector('.loading-indicator button').disabled = true;
+        }
+
+        // Add click handlers for read more buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('read-more')) {
+                e.target.textContent = '🌟 Coming Soon!';
+                e.target.style.background = 'linear-gradient(45deg, #ff7043, #ffb74d)';
+                setTimeout(() => {
+                    e.target.textContent = 'Read More';
+                    e.target.style.background = 'linear-gradient(45deg, #64b5f6, #bb86fc)';
+                }, 2000);
+            }
+        });
+
+        // Initialize stars when page loads
+        window.addEventListener('load', createStars);
+
+        // Add parallax effect to stars on scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                const speed = (index % 3 + 1) * 0.5;
+                star.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+    </script>
+</body>
+</html>
